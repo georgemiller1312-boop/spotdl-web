@@ -25,6 +25,7 @@ from pydantic import BaseModel
 
 from . import history
 from . import jobs as jobs_module
+from . import m3u
 from .auth import BasicAuthMiddleware
 from .config import DEFAULT_DESTINATION, DESTINATIONS, SITE_PASSWORD, SITE_USERNAME, STATIC_DIR
 from .downloader_instance import create_downloaders, create_staging_downloader
@@ -105,6 +106,30 @@ async def get_destinations():
             {"name": name, "path": path} for name, path in DESTINATIONS.items()
         ],
     }
+
+
+class AmendRequest(BaseModel):
+    destination: str
+    files: dict  # file -> original text the user previewed
+
+
+def _root(destination: str) -> str:
+    if destination not in DESTINATIONS:
+        raise HTTPException(status_code=400, detail="Unknown destination.")
+    return DESTINATIONS[destination]
+
+
+@app.get("/api/m3u")
+def scan_m3u(destination: str):
+    return m3u.scan(_root(destination))
+
+
+@app.post("/api/m3u/amend")
+def amend_m3u(payload: AmendRequest):
+    try:
+        return {"amended": m3u.apply(_root(payload.destination), payload.files)}
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Couldn't write playlist: {exc}") from exc
 
 
 @app.post("/api/network-destination/test")

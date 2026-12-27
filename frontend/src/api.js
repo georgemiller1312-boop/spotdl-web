@@ -56,3 +56,14 @@ export function getJob(jobId) {
 export function getHistory() {
   return request("/api/history");
 }
+
+export function scanPlaylists(destination) {
+  return request(`/api/m3u?destination=${encodeURIComponent(destination)}`);
+}
+
+export function amendPlaylists(destination, files) {
+  return request("/api/m3u/amend", {
+    method: "POST",
+    body: JSON.stringify({ destination, files }),
+  });
+}

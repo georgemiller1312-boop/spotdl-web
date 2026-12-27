@@ -6,6 +6,7 @@ import TrackList from "./components/TrackList.jsx";
 import DestinationPicker from "./components/DestinationPicker.jsx";
 import NetworkDestinationForm, { EMPTY_NETWORK_CONFIG } from "./components/NetworkDestinationForm.jsx";
 import DownloadPanel from "./components/DownloadPanel.jsx";
+import M3uScanner from "./components/M3uScanner.jsx";
 import HistoryPanel from "./components/HistoryPanel.jsx";
 import { fetchPlaylist, startDownload, getJob, getDestinations } from "./api.js";
 
@@ -143,6 +144,8 @@ export default function App() {
             <HistoryIcon className="h-5 w-5" aria-hidden="true" />
           </button>
         </header>
+
+        {destination && <M3uScanner key={destination} destination={destination} />}
 
         {showHistory && <HistoryPanel key={historyKey} />}
 
