@@ -15,6 +15,19 @@ def is_playlist_url(url: str) -> bool:
     return bool(PLAYLIST_URL_RE.search(url.strip()))
 
 
+TRACK_URL_RE = re.compile(r"open\.spotify\.com/(intl-[a-zA-Z-]+/)?track/[a-zA-Z0-9]+")
+
+
+def fetch_track(url: str) -> Playlist:
+    """A single song, wrapped as a one-track list. No list_name, so no .m3u."""
+    song = Song.from_url(url)
+    song.list_position = 1
+    return Playlist(
+        name=song.name, url=url, urls=[song.url], songs=[song],
+        description="", author_url="", author_name=song.artist, cover_url=song.cover_url,
+    )
+
+
 def track_key(song: Song) -> str:
     """Stable per-song key, safe even if a playlist repeats the same track."""
     return f"{song.list_position}-{song.song_id}"
@@ -43,8 +56,11 @@ def fetch_playlist(url: str) -> Playlist:
     even for long playlists.
     """
 
+    if TRACK_URL_RE.search(url.strip()):
+        return fetch_track(url.strip())
+
     if not is_playlist_url(url):
-        raise ValueError("That doesn't look like a Spotify playlist link.")
+        raise ValueError("That doesn't look like a Spotify playlist or song link.")
 
     try:
         playlist = Playlist.from_url(url, fetch_songs=False)

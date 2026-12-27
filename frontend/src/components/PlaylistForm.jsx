@@ -16,9 +16,9 @@ export default function PlaylistForm({ url, onUrlChange, onSubmit, loading }) {
           inputMode="url"
           value={url}
           onChange={(e) => onUrlChange(e.target.value)}
-          placeholder="Paste a Spotify playlist link…"
+          placeholder="Paste a Spotify playlist or song link…"
           className="w-full bg-transparent font-body text-clay-ink placeholder:text-clay-soft focus:outline-none"
-          aria-label="Spotify playlist link"
+          aria-label="Spotify playlist or song link"
         />
       </div>
       <button

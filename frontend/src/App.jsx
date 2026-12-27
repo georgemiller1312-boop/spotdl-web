@@ -127,7 +127,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-clay-ink sm:text-2xl">spotdl web</h1>
-              <p className="text-sm text-clay-soft">Playlist in, tracks and an .m3u out.</p>
+              <p className="text-sm text-clay-soft">Playlists or single songs in, tracks out.</p>
             </div>
           </div>
           <button
@@ -212,7 +212,7 @@ export default function App() {
               <Music2 className="h-6 w-6 text-clay-soft" aria-hidden="true" />
             </div>
             <p className="max-w-sm text-sm text-clay-soft">
-              Paste a Spotify playlist link above to see its tracks, pick the
+              Paste a Spotify playlist or song link above to see its tracks, pick the
               ones you want, and send them to spotdl.
             </p>
           </div>

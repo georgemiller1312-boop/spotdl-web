@@ -89,6 +89,8 @@ def _existing_files_for(all_songs: List[Song], output_template: str) -> List[Son
 def _write_m3u(
     playlist_name: str, all_songs: List[Song], destination_path: str, output_template: str
 ) -> Optional[tuple]:
+    if not all_songs or not all_songs[0].list_name:
+        return None  # single song: don't create a playlist file
     existing = _existing_files_for(all_songs, output_template)
     if not existing:
         return None
@@ -201,7 +203,7 @@ async def run_job_network(
         existing_locally = _existing_files_for(
             all_playlist_songs, output_template_for(str(staging))
         )
-        if existing_locally:
+        if existing_locally and all_playlist_songs[0].list_name:
             safe_name = sanitize_string(job["playlist_name"])
             local_m3u = staging / f"{safe_name}.m3u"
             create_m3u_file(
