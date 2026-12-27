@@ -45,7 +45,7 @@ export default function DownloadPanel({ selectedCount, totalCount, onDownload, j
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="h-4 w-4 text-pine" aria-hidden="true" />
+                  <CheckCircle2 className="h-4 w-4 text-leaf" aria-hidden="true" />
                   Done with “{job.playlist_name}”
                 </>
               )}

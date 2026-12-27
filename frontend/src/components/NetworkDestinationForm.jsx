@@ -90,7 +90,7 @@ export default function NetworkDestinationForm({ enabled, onToggle, config, onCh
             </button>
 
             {testState.status === "ok" && (
-              <span className="flex items-center gap-1 text-sm text-pine">
+              <span className="flex items-center gap-1 text-sm text-leaf">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 {testState.message}
               </span>

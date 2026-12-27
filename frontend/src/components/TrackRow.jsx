@@ -3,7 +3,7 @@ import { formatDuration } from "../utils.js";
 
 const STATUS_META = {
   downloading: { icon: Loader2, spin: true, className: "text-pine" },
-  done: { icon: Check, spin: false, className: "text-pine" },
+  done: { icon: Check, spin: false, className: "text-leaf" },
   error: { icon: X, spin: false, className: "text-coral" },
 };
 

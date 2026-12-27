@@ -4,13 +4,14 @@
 
 @layer base {
   html {
+    color-scheme: dark;
     @apply scroll-smooth;
   }
 
   body {
     @apply bg-clay-bg text-clay-ink font-body antialiased;
-    background-image: radial-gradient(circle at 15% 10%, #EFEBFB 0%, transparent 45%),
-      radial-gradient(circle at 85% 90%, #D6CEEF 0%, transparent 50%);
+    background-image: radial-gradient(circle at 15% 10%, #28283d 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #181825 0%, transparent 50%);
     background-attachment: fixed;
     min-height: 100vh;
   }
@@ -21,14 +22,14 @@
 
   /* Visible keyboard focus everywhere, clay-styled instead of a harsh ring */
   :focus-visible {
-    outline: 3px solid #2F6B4F;
+    outline: 3px solid #b4befe;
     outline-offset: 3px;
     border-radius: 0.5rem;
   }
 
   ::selection {
-    background-color: #2F6B4F;
-    color: #EFEBFB;
+    background-color: #585b70;
+    color: #cdd6f4;
   }
 
   /* Soft clay-toned scrollbar for the track list */
@@ -39,7 +40,7 @@
     background: transparent;
   }
   .clay-scroll::-webkit-scrollbar-thumb {
-    background-color: #C4BADD;
+    background-color: #585b70;
     border-radius: 999px;
   }
 }

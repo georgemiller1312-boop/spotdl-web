@@ -4,36 +4,30 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Catppuccin Mocha
         clay: {
-          bg: "#E6E1F7",
-          deep: "#D6CEEF",
-          surface: "#EFEBFB",
-          ink: "#2B2440",
-          soft: "#6E6590",
+          bg: "#1e1e2e", // base
+          deep: "#45475a", // surface1
+          surface: "#313244", // surface0
+          ink: "#cdd6f4", // text
+          soft: "#a6adc8", // subtext0
         },
-        pine: {
-          DEFAULT: "#2F6B4F",
-          light: "#3E8965",
-          dark: "#234F3A",
-        },
-        coral: {
-          DEFAULT: "#FF6B5B",
-          light: "#FF8C7F",
-          dark: "#E1503F",
-        },
-        gold: "#E8A93B",
+        pine: { DEFAULT: "#cba6f7", light: "#d9bdfa", dark: "#b48ee8" }, // mauve
+        coral: { DEFAULT: "#f38ba8", light: "#f6a6bd", dark: "#eba0ac" }, // red
+        gold: "#f9e2af", // yellow
+        leaf: "#a6e3a1", // green
       },
       fontFamily: {
         display: ["'Bricolage Grotesque'", "sans-serif"],
         body: ["'Inter'", "sans-serif"],
       },
       boxShadow: {
-        "clay-raised": "9px 9px 18px #C4BADD, -9px -9px 18px #FFFFFF",
-        "clay-raised-sm": "5px 5px 10px #C4BADD, -5px -5px 10px #FFFFFF",
-        "clay-pressed": "inset 4px 4px 8px #C4BADD, inset -4px -4px 8px #FFFFFF",
-        "clay-pressed-sm": "inset 3px 3px 6px #C4BADD, inset -3px -3px 6px #FFFFFF",
-        "clay-pine": "9px 9px 18px #1E4A36, -9px -9px 18px #3F8B66",
-        "clay-pine-pressed": "inset 4px 4px 8px #1E4A36, inset -4px -4px 8px #3F8B66",
+        "clay-raised": "9px 9px 18px #11111b, -9px -9px 18px #2a2b3d",
+        "clay-raised-sm": "5px 5px 10px #11111b, -5px -5px 10px #2a2b3d",
+        "clay-pressed": "inset 4px 4px 8px #11111b, inset -4px -4px 8px #313244",
+        "clay-pressed-sm": "inset 3px 3px 6px #11111b, inset -3px -3px 6px #313244",
+        "clay-pine": "9px 9px 18px #11111b, -9px -9px 18px #2a2b3d",
+        "clay-pine-pressed": "inset 4px 4px 8px #9d7cc4, inset -4px -4px 8px #e3c9ff",
       },
       borderRadius: {
         clay: "1.75rem",
