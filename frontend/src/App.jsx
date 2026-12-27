@@ -145,7 +145,7 @@ export default function App() {
           </button>
         </header>
 
-        {destination && <M3uScanner key={destination} destination={destination} />}
+        {destination && <M3uScanner key={destination} destination={destination} refresh={historyKey} />}
 
         {showHistory && <HistoryPanel key={historyKey} />}
 

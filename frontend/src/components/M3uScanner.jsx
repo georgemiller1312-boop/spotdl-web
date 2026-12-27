@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { scanPlaylists, amendPlaylists } from "../api.js";
 
 const btn = "rounded-clay-sm bg-clay-surface px-4 py-2 text-sm shadow-clay-raised-sm disabled:opacity-50";
@@ -17,9 +17,10 @@ function Preview({ title, text, other, colour }) {
   );
 }
 
-export default function M3uScanner({ destination }) {
+export default function M3uScanner({ destination, refresh }) {
   const [items, setItems] = useState(null);
-  const [picked, setPicked] = useState([]);
+  const [picked, setPicked] = useState({}); // file -> songs to add
+  const [filter, setFilter] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -38,7 +39,7 @@ export default function M3uScanner({ destination }) {
   async function load() {
     const data = await scanPlaylists(destination);
     setItems(data);
-    setPicked([]);
+    setPicked({});
     return data;
   }
 
@@ -48,9 +49,32 @@ export default function M3uScanner({ destination }) {
       if (!data.length) setMessage("No .m3u files found.");
     });
 
+  // After a download finishes, offer to add the new songs
+  useEffect(() => {
+    if (refresh > 0)
+      run(async () => {
+        if ((await load()).length) setMessage("Add your new songs to an existing playlist? Newest are listed first.");
+      });
+  }, [refresh]);
+
+  function toggle(file, song) {
+    setPicked((p) => {
+      const songs = p[file] || [];
+      return { ...p, [file]: songs.includes(song) ? songs.filter((s) => s !== song) : [...songs, song] };
+    });
+  }
+
+  const after = (item) => {
+    const add = picked[item.file] || [];
+    if (!add.length) return item.updated;
+    const gap = item.updated && !item.updated.endsWith("\n") ? "\n" : "";
+    return item.updated + gap + add.join("\n") + "\n";
+  };
+  const chosen = items?.filter((i) => picked[i.file]?.length) || [];
+
   const amend = () => {
     const files = Object.fromEntries(
-      items.filter((i) => picked.includes(i.file)).map((i) => [i.file, i.original])
+      chosen.map((i) => [i.file, { original: i.original, add: picked[i.file] }])
     );
     run(async () => {
       const { amended } = await amendPlaylists(destination, files);
@@ -72,35 +96,46 @@ export default function M3uScanner({ destination }) {
         )}
       </div>
 
+      {items?.length > 0 && (
+        <input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Search songs to add"
+          className="rounded-clay-sm bg-clay-bg px-3 py-2 text-sm shadow-clay-pressed-sm"
+        />
+      )}
+
       {items?.map((item) => (
-        <div key={item.file} className="flex flex-col gap-2">
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              disabled={!item.changes}
-              checked={picked.includes(item.file)}
-              onChange={() =>
-                setPicked((p) => (p.includes(item.file) ? p.filter((f) => f !== item.file) : [...p, item.file]))
-              }
-            />
-            <span className="break-all">{item.file}</span>
-            <span className="text-xs text-clay-soft">
-              {item.changes ? `${item.changes} line(s) to fix` : "no changes"}
-              {item.missing.length > 0 && `, ${item.missing.length} can't be matched`}
-            </span>
-          </label>
-          {item.changes > 0 && (
-            <div className="grid gap-2 sm:grid-cols-2">
-              <Preview title="Original" text={item.original} other={item.updated} colour="text-coral" />
-              <Preview title="Changed" text={item.updated} other={item.original} colour="text-leaf" />
-            </div>
-          )}
-        </div>
+        <details key={item.file} className="flex flex-col gap-2">
+          <summary className="cursor-pointer break-all text-sm">
+            {item.file}
+            {picked[item.file]?.length > 0 && ` (+${picked[item.file].length})`}
+          </summary>
+          <div className="my-2 max-h-40 overflow-auto">
+            {item.available
+              .filter((song) => song.toLowerCase().includes(filter.toLowerCase()))
+              .slice(0, 50)
+              .map((song) => (
+                <label key={song} className="flex items-center gap-2 py-0.5 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={picked[item.file]?.includes(song) || false}
+                    onChange={() => toggle(item.file, song)}
+                  />
+                  <span className="break-all">{song}</span>
+                </label>
+              ))}
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Preview title="Original" text={item.original} other={after(item)} colour="text-coral" />
+            <Preview title="Changed" text={after(item)} other={item.original} colour="text-leaf" />
+          </div>
+        </details>
       ))}
 
-      {items?.some((i) => i.changes > 0) && (
-        <button type="button" className={btn} onClick={amend} disabled={busy || !picked.length}>
-          Amend {picked.length} selected file(s)
+      {items?.length > 0 && (
+        <button type="button" className={btn} onClick={amend} disabled={busy || !chosen.length}>
+          Amend {chosen.length} playlist(s)
         </button>
       )}
       {message && <p className="text-sm text-clay-soft">{message}</p>}

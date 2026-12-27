@@ -21,6 +21,9 @@ def scan(root: str):
         if p.suffix.lower() in AUDIO:
             by_name.setdefault(p.name.lower(), []).append(p)
 
+    newest = sorted(
+        (p for ps in by_name.values() for p in ps), key=lambda p: p.stat().st_mtime, reverse=True
+    )
     results = []
     for playlist in sorted(files):
         if playlist.suffix.lower() not in (".m3u", ".m3u8"):
@@ -28,7 +31,7 @@ def scan(root: str):
         if not playlist.resolve().is_relative_to(base):
             continue
         text, encoding = _read(playlist)
-        new_lines, changes, missing = [], 0, []
+        new_lines, changes, missing, listed = [], 0, [], set()
         for line in text.splitlines(keepends=True):
             entry = line.strip().lstrip("\ufeff")
             if entry and not entry.startswith("#") and "://" not in entry:
@@ -43,6 +46,7 @@ def scan(root: str):
                         changes += 1
                     else:
                         missing.append(entry)
+                listed.add(os.path.normpath(playlist.parent / line.strip().lstrip("\ufeff")))
             new_lines.append(line)
         results.append({
             "file": playlist.relative_to(base).as_posix(),
@@ -51,20 +55,39 @@ def scan(root: str):
             "changes": changes,
             "missing": missing,
             "encoding": encoding,
+            # Songs not in this playlist yet, newest first
+            "available": [
+                Path(os.path.relpath(p, playlist.parent)).as_posix()
+                for p in newest
+                if os.path.normpath(p) not in listed
+            ],
         })
     return results
 
 
 def apply(root: str, approved: dict):
-    """approved maps file -> the original text the user previewed."""
+    """approved maps file -> {original: text previewed, add: [songs to append]}."""
     amended = []
     for item in scan(root):
-        if approved.get(item["file"]) != item["original"] or not item["changes"]:
+        choice = approved.get(item["file"])
+        if not choice or choice.get("original") != item["original"]:
             continue
+        add = [s for s in choice.get("add", []) if s in item["available"]]
+        if not add and not item["changes"]:
+            continue
+        text = item["updated"]
+        newline = "\r\n" if "\r\n" in text else "\n"
+        if add and text and not text.endswith(("\n", "\r")):
+            text += newline
+        text += "".join(song + newline for song in add)
         path = Path(root).resolve() / item["file"]
-        backup = path.with_name(path.name + ".bak")
-        if not backup.exists():
-            backup.write_bytes(path.read_bytes())
-        path.write_bytes(item["updated"].encode(item["encoding"]))
+        # Back up the version from just before this change
+        path.with_name(path.name + ".bak").write_bytes(path.read_bytes())
+        encoding = item["encoding"]
+        try:
+            data = text.encode(encoding)
+        except UnicodeEncodeError:
+            data = text.encode("utf-8")
+        path.write_bytes(data)
         amended.append(item["file"])
     return amended
