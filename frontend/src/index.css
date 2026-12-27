@@ -16,9 +16,13 @@
     min-height: 100vh;
   }
 
-  button:not(:disabled):hover {
-    outline: 2px solid #ff616a;
+  /* transparent at rest, so the colour doesn't fade in from white */
+  button {
+    outline: 2px solid transparent;
     outline-offset: 2px;
+  }
+  button:not(:disabled):hover {
+    outline-color: #ff616a;
   }
 
   h1, h2, h3 {

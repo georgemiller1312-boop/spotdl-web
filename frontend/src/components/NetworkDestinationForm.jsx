@@ -120,6 +120,7 @@ function Field({ label, value, onChange, placeholder = "", type = "text" }) {
       <span className="text-xs text-clay-soft">{label}</span>
       <input
         type={type}
+        autoComplete={type === "password" ? "new-password" : "off"}
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
