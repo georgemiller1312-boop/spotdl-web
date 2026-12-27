@@ -36,7 +36,7 @@ export function testNetworkDestination(config) {
   });
 }
 
-export function startDownload(playlistUrl, trackKeys, destination, network) {
+export function startDownload(playlistUrl, trackKeys, destination, network, subfolder) {
   return request("/api/download", {
     method: "POST",
     body: JSON.stringify({
@@ -44,6 +44,7 @@ export function startDownload(playlistUrl, trackKeys, destination, network) {
       track_keys: trackKeys,
       destination,
       network,
+      subfolder,
     }),
   });
 }

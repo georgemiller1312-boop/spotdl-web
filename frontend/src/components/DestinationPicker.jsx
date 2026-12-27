@@ -1,7 +1,7 @@
 import { FolderOpen } from "lucide-react";
 
-export default function DestinationPicker({ destinations, selected, onSelect }) {
-  if (!destinations || destinations.length <= 1) return null;
+export default function DestinationPicker({ destinations, selected, onSelect, subfolder, onSubfolder }) {
+  if (!destinations || destinations.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-2 rounded-clay bg-clay-surface p-4 shadow-clay-raised">
@@ -29,6 +29,19 @@ export default function DestinationPicker({ destinations, selected, onSelect }) 
           );
         })}
       </div>
+      <label className="flex flex-col gap-1 text-xs text-clay-soft">
+        Subfolder (optional)
+        <input
+          value={subfolder}
+          onChange={(e) => onSubfolder(e.target.value)}
+          placeholder="Playlists/Chill"
+          className="rounded-clay-sm bg-clay-bg px-3 py-2 text-sm text-clay-ink shadow-clay-pressed-sm"
+        />
+      </label>
+      <p className="text-xs text-clay-soft">
+        Saves to {destinations.find((d) => d.name === selected)?.path}
+        {subfolder.trim() && `/${subfolder.trim()}`} inside the container.
+      </p>
     </div>
   );
 }

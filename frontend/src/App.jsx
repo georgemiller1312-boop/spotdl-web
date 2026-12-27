@@ -22,6 +22,7 @@ export default function App() {
   const [destinations, setDestinations] = useState([]);
   const [destination, setDestination] = useState(null);
 
+  const [subfolder, setSubfolder] = useState("");
   const [networkEnabled, setNetworkEnabled] = useState(false);
   const [networkConfig, setNetworkConfig] = useState(EMPTY_NETWORK_CONFIG);
 
@@ -88,7 +89,8 @@ export default function App() {
         playlist.url,
         allSelected ? null : Array.from(selectedKeys),
         networkEnabled ? null : destination,
-        networkEnabled ? networkConfig : null
+        networkEnabled ? networkConfig : null,
+        networkEnabled ? "" : subfolder
       );
       const initial = await getJob(job_id);
       setJob(initial);
@@ -174,11 +176,15 @@ export default function App() {
               trackStatuses={trackStatuses}
             />
 
+            {!networkEnabled && (
             <DestinationPicker
+              subfolder={subfolder}
+              onSubfolder={setSubfolder}
               destinations={destinations}
               selected={destination}
               onSelect={setDestination}
             />
+            )}
 
             <NetworkDestinationForm
               enabled={networkEnabled}

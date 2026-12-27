@@ -13,6 +13,10 @@ export default function NetworkDestinationForm({ enabled, onToggle, config, onCh
   }
 
   async function handleTest() {
+    if (!config.ip.trim() || !config.share.trim()) {
+      setTestState({ status: "error", message: "Enter an IP address and share name first." });
+      return;
+    }
     setTestState({ status: "testing", message: "" });
     try {
       const result = await testNetworkDestination(config);
@@ -21,8 +25,6 @@ export default function NetworkDestinationForm({ enabled, onToggle, config, onCh
       setTestState({ status: "error", message: err.message || "Couldn't reach that share." });
     }
   }
-
-  const canTest = config.ip.trim() && config.share.trim();
 
   return (
     <div className="flex flex-col gap-3 rounded-clay bg-clay-surface p-4 shadow-clay-raised">
@@ -74,11 +76,11 @@ export default function NetworkDestinationForm({ enabled, onToggle, config, onCh
             />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={handleTest}
-              disabled={!canTest || testState.status === "testing"}
+              disabled={testState.status === "testing"}
               className="inline-flex items-center gap-2 rounded-clay-sm bg-clay-bg px-4 py-2 text-sm font-display font-semibold text-clay-ink shadow-clay-raised-sm transition-all duration-150 hover:shadow-clay-raised active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {testState.status === "testing" ? (

@@ -15,6 +15,7 @@ Flow:
 import asyncio
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException
@@ -86,6 +87,7 @@ class NetworkDestinationPayload(BaseModel):
 class DownloadRequest(BaseModel):
     playlist_url: str
     track_keys: Optional[List[str]] = None  # None/omitted = whole playlist
+    subfolder: str = ""  # folder inside a saved destination
     destination: Optional[str] = None  # a saved destination name — ignored if `network` is set
     network: Optional[NetworkDestinationPayload] = None  # save straight to an IP/share instead
 
@@ -107,13 +109,10 @@ async def get_destinations():
 
 @app.post("/api/network-destination/test")
 async def test_network_destination(payload: NetworkDestinationPayload):
-    target = NetworkTarget(
-        ip=payload.ip,
-        share=payload.share,
-        subfolder=payload.subfolder,
-        username=payload.username,
-        password=payload.password,
-    )
+    try:
+        target = NetworkTarget(**payload.dict())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     try:
         await asyncio.to_thread(test_connection, target)
     except Exception as exc:  # noqa: BLE001
@@ -167,13 +166,10 @@ async def start_download(payload: DownloadRequest):
         selected = list(playlist.songs)
 
     if payload.network:
-        target = NetworkTarget(
-            ip=payload.network.ip,
-            share=payload.network.share,
-            subfolder=payload.network.subfolder,
-            username=payload.network.username,
-            password=payload.network.password,
-        )
+        try:
+            target = NetworkTarget(**payload.network.dict())
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         job_id = jobs_module.new_job(playlist.name, playlist.url, selected, target.label)
         loop = asyncio.get_running_loop()
         staging_path = str(staging_dir(job_id))
@@ -190,9 +186,22 @@ async def start_download(payload: DownloadRequest):
             detail=f"Unknown destination '{destination}'. Options: {', '.join(DESTINATIONS)}",
         )
 
-    job_id = jobs_module.new_job(playlist.name, playlist.url, selected, destination)
     downloader = app.state.downloaders[destination]
     destination_path = DESTINATIONS[destination]
+    label = destination
+    parts = [p for p in payload.subfolder.replace("\\", "/").split("/") if p.strip()]
+    if parts:
+        if any(p.strip() in (".", "..") for p in parts):
+            raise HTTPException(status_code=400, detail="Folder names can't be '.' or '..'.")
+        folder = "/".join(p.strip() for p in parts)
+        destination_path = f"{destination_path}/{folder}"
+        label = f"{destination}/{folder}"
+        try:
+            Path(destination_path).mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise HTTPException(status_code=400, detail=f"Couldn't create {label}: {exc}") from exc
+        downloader = create_staging_downloader(asyncio.get_running_loop(), destination_path)
+    job_id = jobs_module.new_job(playlist.name, playlist.url, selected, label)
     asyncio.create_task(
         jobs_module.run_job(job_id, downloader, selected, playlist.songs, destination_path)
     )
