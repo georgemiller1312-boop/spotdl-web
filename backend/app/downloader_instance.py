@@ -6,11 +6,21 @@ to pick which Downloader to hand songs to.
 """
 
 import asyncio
+import os
 from typing import Dict
 
 from spotdl.download.downloader import Downloader
 
 from .config import BITRATE, DESTINATIONS, DOWNLOAD_FORMAT, THREADS, output_template_for
+
+
+# Optional YouTube cookies (for age-restricted songs). Lives in the /data
+# volume on the server, never in the repo. Restart after adding or removing it.
+COOKIE_FILE = os.environ.get("COOKIE_FILE", "/data/cookies.txt")
+
+
+def _cookie_file():
+    return COOKIE_FILE if os.path.isfile(COOKIE_FILE) else None
 
 
 def create_downloaders(loop: asyncio.AbstractEventLoop) -> Dict[str, Downloader]:
@@ -31,6 +41,7 @@ def build_downloader(destination_path: str, loop: asyncio.AbstractEventLoop) -> 
             "threads": THREADS,
             "print_errors": True,
             "restrict": None,
+            "cookie_file": _cookie_file(),
         },
         loop=loop,
     )
@@ -47,6 +58,7 @@ def create_staging_downloader(loop: asyncio.AbstractEventLoop, staging_path: str
             "threads": THREADS,
             "print_errors": True,
             "restrict": None,
+            "cookie_file": _cookie_file(),
         },
         loop=loop,
     )
