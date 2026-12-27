@@ -24,6 +24,10 @@ RUN pip install --no-cache-dir --break-system-packages \
     --default-timeout=180 --retries=5 \
     -r requirements.txt
 
+# YouTube downloads need Deno plus the yt-dlp solver scripts
+COPY --from=denoland/deno:bin-2.5.6 /deno /usr/local/bin/deno
+RUN pip install --no-cache-dir --break-system-packages -U "yt-dlp[default]"
+
 COPY backend/app ./app
 COPY --from=frontend-build /frontend/dist ./static
 
