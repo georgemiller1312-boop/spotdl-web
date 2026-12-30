@@ -42,6 +42,8 @@ def build_downloader(destination_path: str, loop: asyncio.AbstractEventLoop) -> 
             "print_errors": True,
             "restrict": None,
             "cookie_file": _cookie_file(),
+            # Save synced lyrics as a .lrc file next to each song.
+            "generate_lrc": True,
         },
         loop=loop,
     )
@@ -59,6 +61,8 @@ def create_staging_downloader(loop: asyncio.AbstractEventLoop, staging_path: str
             "print_errors": True,
             "restrict": None,
             "cookie_file": _cookie_file(),
+            # Save synced lyrics as a .lrc file next to each song.
+            "generate_lrc": True,
         },
         loop=loop,
     )

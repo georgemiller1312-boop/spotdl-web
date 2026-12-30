@@ -193,6 +193,19 @@ async def run_job_network(
             await asyncio.to_thread(network_dest.upload_file, target, local_path, remote_subpath)
             track["status"] = "done"
             job["completed"] += 1
+
+            # Lyrics are optional: a missing or failed .lrc never fails the song.
+            local_lrc = Path(local_path).with_suffix(".lrc")
+            if local_lrc.exists():
+                try:
+                    await asyncio.to_thread(
+                        network_dest.upload_file,
+                        target,
+                        local_lrc,
+                        str(Path(remote_subpath).with_suffix(".lrc")),
+                    )
+                except Exception as exc:  # noqa: BLE001
+                    logger.warning("Lyrics upload failed for %s: %s", song.display_name, exc)
         except Exception as exc:  # noqa: BLE001
             logger.warning("SMB upload failed for %s: %s", song.display_name, exc)
             track["status"] = "error"
