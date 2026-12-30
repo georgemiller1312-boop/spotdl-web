@@ -65,6 +65,38 @@ def scan(root: str):
     return results
 
 
+def add_lyrics(root: str, file: str, offset: int = 0, search=None, limit: int = 5):
+    """Save .lrc files for a few songs of one playlist, starting at offset."""
+    if search is None:
+        from syncedlyrics import search
+    base = Path(root).resolve()
+    playlist = (base / file).resolve()
+    if not playlist.is_relative_to(base) or playlist.suffix.lower() not in (".m3u", ".m3u8") or not playlist.is_file():
+        raise ValueError("Unknown playlist.")
+    songs = []
+    for line in _read(playlist)[0].splitlines():
+        entry = line.strip().lstrip("\ufeff")
+        if entry and not entry.startswith("#") and "://" not in entry:
+            song = (playlist.parent / entry).resolve()
+            if song.is_relative_to(base) and song.suffix.lower() in AUDIO and song.is_file():
+                songs.append(song)
+    result = {"added": 0, "existing": 0, "missing": 0, "total": len(songs)}
+    for song in songs[offset:offset + limit]:
+        lrc = song.with_suffix(".lrc")
+        if lrc.exists():
+            result["existing"] += 1
+            continue
+        try:
+            text = search(song.stem, synced_only=True)
+            if text:
+                lrc.write_text(text, encoding="utf-8")
+        except Exception:  # noqa: BLE001 - one bad song never stops the rest
+            text = None
+        result["added" if text else "missing"] += 1
+    result["next"] = offset + limit if offset + limit < len(songs) else None
+    return result
+
+
 def apply(root: str, approved: dict):
     """approved maps file -> {original: text previewed, add: [songs to append]}."""
     amended = []

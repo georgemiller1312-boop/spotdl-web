@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { scanPlaylists, amendPlaylists } from "../api.js";
+import { scanPlaylists, amendPlaylists, addLyrics } from "../api.js";
 
 const btn = "rounded-clay-sm bg-clay-surface px-4 py-2 text-sm shadow-clay-raised-sm disabled:opacity-50";
 
@@ -83,6 +83,18 @@ export default function M3uScanner({ destination, refresh }) {
     });
   };
 
+  const lyrics = (file) =>
+    run(async () => {
+      const sum = { added: 0, existing: 0, missing: 0 };
+      let offset = 0;
+      while (offset !== null) {
+        const r = await addLyrics(destination, file, offset);
+        for (const k in sum) sum[k] += r[k];
+        offset = r.next;
+        setMessage(`${file}: ${sum.added} lyrics added, ${sum.existing} already had them, ${sum.missing} not found (of ${r.total} songs)${offset !== null ? "…" : "."}`);
+      }
+    });
+
   return (
     <section className="flex flex-col gap-3 rounded-clay-sm bg-clay-surface p-4 shadow-clay-raised">
       <div className="flex gap-3">
@@ -111,6 +123,9 @@ export default function M3uScanner({ destination, refresh }) {
             {item.file}
             {picked[item.file]?.length > 0 && ` (+${picked[item.file].length})`}
           </summary>
+          <button type="button" className={`${btn} my-2`} onClick={() => lyrics(item.file)} disabled={busy}>
+            Add lyrics to this playlist
+          </button>
           <div className="my-2 max-h-40 overflow-auto">
             {item.available
               .filter((song) => song.toLowerCase().includes(filter.toLowerCase()))

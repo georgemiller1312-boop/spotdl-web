@@ -132,6 +132,22 @@ def amend_m3u(payload: AmendRequest):
         raise HTTPException(status_code=500, detail=f"Couldn't write playlist: {exc}") from exc
 
 
+class LyricsRequest(BaseModel):
+    destination: str
+    file: str
+    offset: int = 0
+
+
+@app.post("/api/m3u/lyrics")
+def playlist_lyrics(payload: LyricsRequest):
+    try:
+        return m3u.add_lyrics(_root(payload.destination), payload.file, max(payload.offset, 0))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Couldn't read playlist: {exc}") from exc
+
+
 @app.post("/api/network-destination/test")
 async def test_network_destination(payload: NetworkDestinationPayload):
     try:

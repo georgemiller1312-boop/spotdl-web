@@ -67,3 +67,10 @@ export function amendPlaylists(destination, files) {
     body: JSON.stringify({ destination, files }),
   });
 }
+
+export function addLyrics(destination, file, offset) {
+  return request("/api/m3u/lyrics", {
+    method: "POST",
+    body: JSON.stringify({ destination, file, offset }),
+  });
+}
